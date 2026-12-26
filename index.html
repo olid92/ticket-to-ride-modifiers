@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b35">
+<title>Ticket to Ride — Round Modifiers</title>
+<style>
+:root{--ink:#172b33;--muted:#64757b;--paper:#f5f3ed;--card:#fffefa;--line:#e4e1d8;--red:#b84b45;--green:#347b61;--gold:#b58a3a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:26px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:var(--muted)}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.08;margin:5px 0 0;letter-spacing:-.04em}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.intro{color:var(--muted);margin:12px 0 22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 8px 28px #1c33300b}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:24px}
+.round{font-size:.82rem;color:var(--muted);font-weight:700}
+.category{font-size:.72rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase;border-radius:999px;padding:6px 10px}
+.negative{background:#f8e8e5;color:#963c36}.positive{background:#e5f1e9;color:#27674e}.neutral{background:#eeeae0;color:#75602f}
+.placeholder{min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}
+.train{font-size:2.2rem;margin-bottom:8px}
+h2{font-size:clamp(1.55rem,5vw,2.15rem);line-height:1.15;letter-spacing:-.03em;margin:0 0 14px}
+.rule{font-size:1.05rem;color:#40535a;max-width:580px;margin:0 auto}
+.empty{color:var(--muted);max-width:440px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+button{font:inherit;font-weight:750;border:0;border-radius:13px;padding:13px 18px;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #7aa9bb;outline-offset:3px}
+.primary{background:var(--ink);color:white;flex:1;min-width:190px}.secondary{background:#eeece5;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.progress{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin-top:16px}
+.track{height:6px;background:#eae7de;border-radius:9px;overflow:hidden;margin-top:8px}.fill{height:100%;background:var(--gold);width:0;transition:width .25s}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.stat{background:#eeece5;border-radius:15px;padding:14px 16px}.stat strong{display:block;font-size:1.35rem}.stat span{font-size:.78rem;color:var(--muted)}
+.history{margin-top:28px}.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.history h3{margin:0;font-size:1rem}.history-list{display:grid;gap:8px}
+.history-item{display:flex;align-items:center;gap:10px;background:#ffffff9c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.negative{background:var(--red)}.dot.positive{background:var(--green)}.dot.neutral{background:var(--gold)}
+.history-item small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.note{font-size:.78rem;color:var(--muted);margin-top:22px}
+@media(max-width:480px){header{align-items:flex-start}.pill{font-size:.72rem}.lower{gap:8px}.stat{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="eyebrow">Ticket to Ride · House rules</div><h1>Round modifiers</h1></div>
+ <div class="pill">🎲 Random event deck</div>
+</header>
+<p class="intro">Reveal one modifier when a new round begins. Every card is used once before the deck is shuffled again.</p>
+
+<section class="panel" aria-live="polite">
+ <div class="topline"><span class="round" id="roundLabel">READY FOR ROUND 1</span><span id="category" class="category neutral">Awaiting draw</span></div>
+ <div id="cardContent" class="placeholder">
+  <div class="train">🚂</div><h2>All aboard?</h2>
+  <p class="empty">Press the button when your next round begins to reveal its random rule.</p>
+ </div>
+ <div class="actions">
+  <button class="primary" id="drawBtn">Reveal next round →</button>
+  <button class="secondary" id="undoBtn" disabled>Undo</button>
+ </div>
+ <div class="progress"><span id="deckText">31 modifiers in the deck</span><span id="progressText">0% used</span></div>
+ <div class="track"><div class="fill" id="progressFill"></div></div>
+</section>
+
+<div class="lower">
+ <div class="stat"><strong id="roundCount">0</strong><span>Rounds revealed</span></div>
+ <div class="stat"><strong id="remainingCount">31</strong><span>Cards remaining this cycle</span></div>
+</div>
+
+<section class="history">
+ <div class="history-head"><h3>Round history</h3><button class="secondary" id="resetBtn" style="padding:8px 12px;font-size:.8rem">Reset game</button></div>
+ <div class="history-list" id="historyList"><div class="empty">Your revealed modifiers will appear here.</div></div>
+</section>
+<p class="note">Rules are drawn without repeats. Once all modifiers have appeared, the full deck is automatically shuffled for a new cycle. Reset game clears the current history and starts a fresh deck.</p>
+</main>
+<script>
+const cards = [
+ {c:"negative",n:"French train strike",d:"For this round, all routes in France are subject to strike. For each route claimed, there is a 50% chance that the trains are cancelled: pay the cards, but do not place the route."},
+ {c:"negative",n:"Deutsche Bahn delays",d:"For this round, all routes placed in Germany are delayed: pay the cards now, but only place and score the trains on your next turn."},
+ {c:"negative",n:"UK replacement bus service",d:"For this round, all journeys in the UK have been cancelled and re-booked as buses. Pay for the route, but place only one train per turn. The route is complete only once all its trains have been laid."},
+ {c:"negative",n:"Brexit customs checks",d:"For this round, all routes going into or out of the UK cost one additional card to cover the extra administration and customs fees."},
+ {c:"negative",n:"Train fuel shortage",d:"For this round, the global supply of train diesel is running worryingly low: locomotives cannot be used as wildcards."},
+ {c:"negative",n:"Complex supply lines",d:"For this round, routes longer than 3 trains cannot be claimed."},
+ {c:"negative",n:"Ticket office closure",d:"For this round, the last local physical train ticket office has shut down: you cannot pick up any new destination tickets."},
+ {c:"negative",n:"Privatise the railway",d:"For this round, local government austerity means the railway is for sale: all players can bid to buy a route (place trains) on whatever terms they agree."},
+ {c:"negative",n:"Super Off-Peak Saver Return",d:"Valid only on Mid-Western lines. This confusing, impossibly over-engineered ticket fare costs you your sanity: miss one turn."},
+ {c:"negative",n:"The local train app is offline",d:"For this round, the train app is down for maintenance. You cannot pick up any new destination tickets."},
+ {c:"positive",n:"AVE trains serve tortilla",d:"Spanish high-speed trains are serving tortilla today. Get yourself a snack from the kitchen."},
+ {c:"positive",n:"Swiss tunnelling engineers",d:"For this round, you only need to turn over two cards instead of three when claiming a tunnel."},
+ {c:"positive",n:"Environmentalist",d:"Taking the train instead of flying is rewarded. Receive one locomotive card as a prize."},
+ {c:"positive",n:"Interrail ticket",d:"You can make two connected trips in a single turn, if you can afford both."},
+ {c:"positive",n:"Open ports",d:"For this round, ferry routes require no locomotive cards."},
+ {c:"positive",n:"Sustainability agenda",d:"For this round, every train connection you make scores an extra +1 point."},
+ {c:"positive",n:"Peak traveller",d:"For this round, if you choose to take new destination tickets, pick 4 instead of 3. You must still keep at least 1."},
+ {c:"positive",n:"Bullet train trial",d:"For this round, when drawing unknown train cards from the deck, you may take 3 instead of 2."},
+ {c:"neutral",n:"Back to normal",d:"No special effects this round. Enjoy the quiet."},
+ {c:"neutral",n:"The golden age of trains",d:"If the game ends during this round, the longest-train bonus is +20 points instead of +10."},
+ {c:"neutral",n:"Capital city connect",d:"For this round, pick up one random card when you connect two capital cities."},
+ {c:"neutral",n:"Local explorer",d:"For this round, only routes of length 1–3 can be claimed."},
+ {c:"neutral",n:"Underfunded local network",d:"For this round, all routes of length 1–2 require one additional card because the network is so busy."},
+ {c:"neutral",n:"HS2 project",d:"For this round, all routes cost double the cards and take twice as long to complete."},
+ {c:"neutral",n:"Flooding season",d:"For this round, all grey routes can only be paid for with blue cards."},
+ {c:"neutral",n:"Heatwave",d:"For this round, all grey routes can only be paid for with red cards."},
+ {c:"neutral",n:"Avalanche",d:"For this round, all grey routes can only be paid for with red cards."},
+ {c:"neutral",n:"Train monopoly",d:"For this round, you can force an opponent to swap train routes with you. The trade must be for the same route value (for example, a 3-train route for a 3-train route)."},
+ {c:"neutral",n:"Train production",d:"For this round, you can buy extra trains to add to your pile as your turn."},
+ {c:"neutral",n:"Modifier veto",d:"Keep this card as a veto. You may use it if there is a modifier you do not want to play."},
+ {c:"neutral",n:"Open market",d:"For this round, you can trade cards with an opponent, provided they agree."}
+];
+let deck=[], history=[], round=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function update(){
+ $('roundLabel').textContent=round?`ROUND ${round}`:"READY FOR ROUND 1";
+ $('roundCount').textContent=round;
+ $('remainingCount').textContent=deck.length;
+ $('deckText').textContent=`${deck.length} of ${cards.length} modifiers remaining`;
+ const used=cards.length-deck.length, pct=Math.round(used/cards.length*100);
+ $('progressText').textContent=`${pct}% used`; $('progressFill').style.width=pct+"%";
+ $('drawBtn').textContent=deck.length===0?"Shuffle & reveal next round →":"Reveal next round →";
+ $('undoBtn').disabled=history.length===0;
+ $('historyList').innerHTML=history.length?history.slice().reverse().map((x,i)=>`<div class="history-item"><span class="dot ${x.c}"></span><strong>Round ${x.r} · ${escapeHtml(x.n)}</strong><small>${x.c}</small></div>`).join(""):'<div class="empty">Your revealed modifiers will appear here.</div>';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function draw(){
+ if(!deck.length) deck=shuffle(cards.map((_,i)=>i));
+ const card=cards[deck.pop()]; round++;
+ history.push({...card,r:round});
+ $('category').textContent=card.c; $('category').className="category "+card.c;
+ $('cardContent').className="placeholder";
+ $('cardContent').innerHTML=`<div class="train">🚂</div><h2>${escapeHtml(card.n)}</h2><p class="rule">${escapeHtml(card.d)}</p>`;
+ update();
+}
+function undo(){
+ if(!history.length)return;
+ const last=history.pop(); round--;
+ // Put the undone card back into the current deck, without disturbing the remaining order.
+ deck.push(cards.indexOf(cards.find(x=>x.n===last.n)));
+ const current=history[history.length-1];
+ if(current){$('category').textContent=current.c;$('category').className="category "+current.c;$('cardContent').innerHTML=`<div class="train">🚂</div><h2>${escapeHtml(current.n)}</h2><p class="rule">${escapeHtml(current.d)}</p>`;}
+ else{$('category').textContent="Awaiting draw";$('category').className="category neutral";$('cardContent').className="placeholder";$('cardContent').innerHTML='<div class="train">🚂</div><h2>All aboard?</h2><p class="empty">Press the button when your next round begins to reveal its random rule.</p>';}
+ update();
+}
+function reset(){deck=shuffle(cards.map((_,i)=>i));history=[];round=0;$('category').textContent="Awaiting draw";$('category').className="category neutral";$('cardContent').className="placeholder";$('cardContent').innerHTML='<div class="train">🚂</div><h2>All aboard?</h2><p class="empty">Press the button when your next round begins to reveal its random rule.</p>';update();}
+$('drawBtn').addEventListener('click',draw);$('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',()=>{if(confirm("Reset the game and clear the round history?"))reset();});
+reset();
+</script>
+</body>
+</html>
